@@ -1,7 +1,12 @@
+import java.time.LocalDate;
+import java.util.ArrayList;
+
 public class Main {
     public static void main(String[] args) {
         IO.println("Tracker started.");
         IO.println("To see the commands type 'help'");
+
+        ArrayList<Entry> entryList = new ArrayList<Entry>();
 
         boolean running = true;
 
@@ -11,13 +16,17 @@ public class Main {
             if (input == null) {
                 break;
             }
+
             String modInput = input.trim().toLowerCase();
 
             if (modInput.equals("help")) {
                 helpCommand();
+            } else if (modInput.equals("log")) {
+                logEntry(entryList);
             } else if (modInput.equals("quit")) {
                 running = false;
             } else if (modInput.isEmpty()) {
+                //in case user just presses enter
                 continue;
             } else {
                 IO.println("Invalid command: " + modInput);
@@ -32,5 +41,37 @@ public class Main {
         IO.println("Command list:");
         IO.println("help: displays a list of commands");
         IO.println("quit: exits the program");
+        IO.println("log: adds a study or workout entry");
+    }
+
+    public static void logEntry(ArrayList<Entry> entryList) {
+        String activity = IO.readln("Enter the activity type (workout or study): ");
+        String strHours = IO.readln("Enter the number of hours the activity lasted: ");
+        String note = IO.readln("Enter a note for the activity: ");
+        double hours; 
+
+        if (activity == null || strHours == null || note == null) {
+            return;
+        }
+
+        try {
+            hours = Double.parseDouble(strHours);
+        } catch (NumberFormatException e) {
+            IO.println("The hours needs to be a valid number like 2.8");
+            return;
+        }
+
+        activity = activity.trim().toLowerCase();
+        note = note.trim();
+
+        Entry entry = new Entry (LocalDate.now(), activity, hours, note);
+        entryList.add(entry);
+
+        IO.println("\nLogged new entry: " + entry);
+
+        IO.println("\nEntries stored:");
+        for (Entry e : entryList) {
+            IO.println(" " + e);
+        }
     }
 }
