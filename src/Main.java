@@ -1,5 +1,8 @@
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) {
@@ -66,12 +69,23 @@ public class Main {
 
         Entry entry = new Entry (LocalDate.now(), activity, hours, note);
         entryList.add(entry);
+        saveEntry(entry);
 
         IO.println("\nLogged new entry: " + entry);
 
         IO.println("\nEntries stored:");
         for (Entry e : entryList) {
             IO.println(" " + e);
+        }
+    }
+
+    public static void saveEntry(Entry entry) {
+        new File("data").mkdirs();
+
+        try (FileWriter fw = new FileWriter("data/entries.csv", true)) {
+            fw.write(entry.toCSV() + "\n");
+        } catch (IOException e) {
+            IO.println("Entry was not saved: " + e.getMessage());
         }
     }
 }

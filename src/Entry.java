@@ -31,4 +31,8 @@ public class Entry {
     public String toString() {
         return String.format("%s | %s | %.1f hours | %s", date, activity, hours, note);
     }
+
+    public String toCSV() {
+        return date + "," + activity + "," + hours + "," + note;
+    }
 }
