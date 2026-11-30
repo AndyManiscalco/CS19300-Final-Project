@@ -3,13 +3,15 @@ import java.util.ArrayList;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.FileReader;
 
 public class Main {
     public static void main(String[] args) {
         IO.println("Tracker started.");
         IO.println("To see the commands type 'help'");
 
-        ArrayList<Entry> entryList = new ArrayList<Entry>();
+        ArrayList<Entry> entryList = loadEntriesCSV();
 
         boolean running = true;
 
@@ -87,5 +89,34 @@ public class Main {
         } catch (IOException e) {
             IO.println("Entry was not saved: " + e.getMessage());
         }
+    }
+
+    public static ArrayList<Entry> loadEntriesCSV() {
+        ArrayList<Entry> entryList = new ArrayList<>();
+
+        File file = new File("data/entries.csv");
+        if (!file.exists()) {
+            return entryList;
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+            while (true) {
+                String line = br.readLine();
+                if (line == null) {
+                    break;
+                }
+                
+                String[] parts = line.split(",", 4);
+                LocalDate date = LocalDate.parse(parts[0]);
+                String activity = parts[1];
+                double hours = Double.parseDouble(parts[2]);
+                String note = parts[3];
+
+                entryList.add(new Entry(date, activity, hours, note));
+            }
+        } catch (IOException e) {
+            IO.println("Could not read the saved entries " + e.getMessage());
+        }
+        return entryList;
     }
 }
