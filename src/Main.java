@@ -76,6 +76,9 @@ public class Main {
         }
 
         String strHours = IO.readln("Enter the number of hours the activity lasted: ");
+        if (strHours == null) {
+            return;
+        }
         double hours; 
         
         try {
@@ -91,7 +94,7 @@ public class Main {
         }
 
         String note = IO.readln("Enter a note for the activity: ");
-        if (activity == null || strHours == null || note == null) {
+        if (note == null) {
             return;
         }
 
@@ -197,11 +200,16 @@ public class Main {
         IO.println(String.format("Workout Total: %.1f hours", totalWorkoutHours));
         IO.println(String.format("Study Total: %.1f hours", totalStudyHours));
 
-        IO.println("\nDay | Workout Hours | Study Hours");
+        IO.println("\nDay | Workout Hours | Study Hours | Chart");
         for (int i = 0; i < 7; i++) {
-            IO.println(String.format("%s | %.1f | %.1f", days[i], workoutHours[i], studyHours[i]));
+            String chart = makeChart(workoutHours[i], 'W') + makeChart(studyHours[i], 'S');
+            IO.println(String.format("%s | %.1f | %.1f | %s", days[i], workoutHours[i], studyHours[i], chart));
         }
+        IO.println("\nKey: Workout = 'W', Study = 'S' (half hour segments)");
     }
 
-
+    public static String makeChart(double hours, char symbol) {
+        int length = (int) Math.round(hours * 2);
+        return String.valueOf(symbol).repeat(length);
+    }
 }
