@@ -30,6 +30,8 @@ public class Main {
                 logEntry(entryList);
             } else if (modInput.equals("quit")) {
                 running = false;
+            } else if (modInput.equals("stats")) {
+                stats(entryList);
             } else if (modInput.isEmpty()) {
                 //in case user just presses enter
                 continue;
@@ -47,6 +49,7 @@ public class Main {
         IO.println("help: displays a list of commands");
         IO.println("quit: exits the program");
         IO.println("log: adds a study or workout entry");
+        IO.println("stats: displays weeks study/workout hours");
     }
 
     public static void logEntry(ArrayList<Entry> entryList) {
@@ -118,5 +121,46 @@ public class Main {
             IO.println("Could not read the saved entries " + e.getMessage());
         }
         return entryList;
+    }
+
+    public static void stats(ArrayList<Entry> entryList) {
+        LocalDate today = LocalDate.now();
+
+        LocalDate monday = today.minusDays(today.getDayOfWeek().getValue() - 1);
+        LocalDate sunday = monday.plusDays(6);
+
+        double[] workoutHours = new double[7];
+        double[] studyHours = new double[7];
+        double totalWorkoutHours = 0;
+        double totalStudyHours = 0;
+
+        for (Entry e : entryList) {
+            LocalDate date = e.getDate();
+
+            if (date.isBefore(monday) || date.isAfter(sunday)) {
+                continue;
+            }
+
+            int dayIndex = date.getDayOfWeek().getValue() - 1;
+
+            if (e.getActivity().equals("workout")) {
+                workoutHours[dayIndex] += e.getHours();
+                totalWorkoutHours += e.getHours();
+            } else if (e.getActivity().equals("study")) {
+                studyHours[dayIndex] += e.getHours();
+                totalStudyHours += e.getHours();
+            }
+        }
+
+        String[] days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+
+        IO.println("\nThis week (" + monday + " to " + sunday + "):");
+        IO.println(String.format(" Workout Total: %.1f hours", totalWorkoutHours));
+        IO.println(String.format(" Study Total: %.1f hours", totalStudyHours));
+
+        IO.println("\n Day | Workout Hours | Study Hours");
+        for (int i = 0; i < 7; i++) {
+            IO.println(String.format("%s | %.1f | %.1f", days[i], workoutHours[i], studyHours[i]));
+        }
     }
 }
