@@ -2,6 +2,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.io.File;
 import java.io.FileWriter;
+import java.time.format.DateTimeParseException;
 import java.io.IOException;
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -52,16 +53,31 @@ public class Main {
         IO.println("stats: displays weeks study/workout hours");
     }
 
+    public static boolean isValidActivity(String activity) {
+        return activity.equals("workout") || activity.equals("study");
+    }
+
+    public static boolean isValidHours(double hours) {
+        return hours > 0 && hours <= 24;
+    }
+
     public static void logEntry(ArrayList<Entry> entryList) {
         String activity = IO.readln("Enter the activity type (workout or study): ");
-        String strHours = IO.readln("Enter the number of hours the activity lasted: ");
-        String note = IO.readln("Enter a note for the activity: ");
-        double hours; 
+        
+        if (activity == null) {
+            return;
+        }
+        
+        activity = activity.trim().toLowerCase();
 
-        if (activity == null || strHours == null || note == null) {
+        if (!isValidActivity(activity)) {
+            IO.println("Activity must be 'workout' or 'study'. Did not save entry.");
             return;
         }
 
+        String strHours = IO.readln("Enter the number of hours the activity lasted: ");
+        double hours; 
+        
         try {
             hours = Double.parseDouble(strHours);
         } catch (NumberFormatException e) {
@@ -69,7 +85,16 @@ public class Main {
             return;
         }
 
-        activity = activity.trim().toLowerCase();
+        if (!isValidHours(hours)) {
+            IO.println("Hours must be over 0 and less than or equal to 24. Did not save entry.");
+            return;
+        }
+
+        String note = IO.readln("Enter a note for the activity: ");
+        if (activity == null || strHours == null || note == null) {
+            return;
+        }
+
         note = note.trim();
 
         Entry entry = new Entry (LocalDate.now(), activity, hours, note);
@@ -108,14 +133,28 @@ public class Main {
                 if (line == null) {
                     break;
                 }
+                if (line.isBlank()) {
+                    continue;
+                }
                 
                 String[] parts = line.split(",", 4);
-                LocalDate date = LocalDate.parse(parts[0]);
-                String activity = parts[1];
-                double hours = Double.parseDouble(parts[2]);
-                String note = parts[3];
+                if (parts.length != 4) {
+                    IO.println("Line is broken: " + line);
+                    continue;
+                }
 
-                entryList.add(new Entry(date, activity, hours, note));
+                try {
+                    LocalDate date = LocalDate.parse(parts[0]);
+                    String activity = parts[1];
+                    double hours = Double.parseDouble(parts[2]);
+                    String note = parts[3];
+
+                    entryList.add(new Entry(date, activity, hours, note));
+
+                } catch (DateTimeParseException | NumberFormatException e) {
+                    IO.println("Line is broken: " + line);
+                }
+
             }
         } catch (IOException e) {
             IO.println("Could not read the saved entries " + e.getMessage());
@@ -155,12 +194,14 @@ public class Main {
         String[] days = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
 
         IO.println("\nThis week (" + monday + " to " + sunday + "):");
-        IO.println(String.format(" Workout Total: %.1f hours", totalWorkoutHours));
-        IO.println(String.format(" Study Total: %.1f hours", totalStudyHours));
+        IO.println(String.format("Workout Total: %.1f hours", totalWorkoutHours));
+        IO.println(String.format("Study Total: %.1f hours", totalStudyHours));
 
-        IO.println("\n Day | Workout Hours | Study Hours");
+        IO.println("\nDay | Workout Hours | Study Hours");
         for (int i = 0; i < 7; i++) {
             IO.println(String.format("%s | %.1f | %.1f", days[i], workoutHours[i], studyHours[i]));
         }
     }
+
+
 }
