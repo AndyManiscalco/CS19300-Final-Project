@@ -2,7 +2,7 @@
 
 ## Workout and Study Tracker
 
-A simple java command tool to log workout and study hours
+I want to create a workout and study tracker that logs the hours I workout and study each week to ensure a health balance between the two for my college life.
 
 ## MVP
 
@@ -44,6 +44,8 @@ Step 6: Load the saved entries
 Step 7: Display the weekly stats
 Step 8: Add checks for invalid inputs
 Step 9: clean up code/revisions
+Step 10: add proper spacing to stats
+Step 11: allow modifications to entries.csv
 
 ## Design documents
 
